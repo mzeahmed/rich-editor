@@ -165,7 +165,7 @@
  */
 
 import EmojiPicker from './EmojiPicker.js';
-import {escapeHtml, safeHttpUrl, safeSitePath, sanitizeHtml} from './security.js';
+import {escapeHtml, safeHttpUrl, safeSitePath, sanitizeHtml, sanitizePastedHtml} from './security.js';
 import {EDITOR_CSS, injectStyleSheet, setEditorStyles} from './styles.js';
 import type {StyleOptions} from './styles.js';
 import {message as t, setEditorLocale, setEditorMessages} from './messages.js';
@@ -625,6 +625,17 @@ export default class Editor {
       sync();
       refreshCount();
       if (exportBox.style.display !== 'none') exportBox.textContent = content.innerHTML;
+    });
+    // Rich paste: same allow-list as the initial content. Without it, the browser keeps the colors of
+    // the source page (white text copied from a dark page is unreadable here).
+    content.addEventListener('paste', (e: ClipboardEvent) => {
+      const html = e.clipboardData?.getData('text/html');
+      if (!html) return; // plain text: the browser pastes it as is
+
+      e.preventDefault();
+      const clean = sanitizePastedHtml(html);
+
+      if (clean !== '') document.execCommand('insertHTML', false, clean);
     });
     if (toolbar) {
       content.addEventListener('keyup', refreshToolbar);

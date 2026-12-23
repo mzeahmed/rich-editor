@@ -327,6 +327,8 @@ dark theme: `document.documentElement.style.setProperty('--mzre-mention-color', 
   site-relative paths and anchors; the only style kept is `text-align`. Scripts, event handlers
   (`onerror`…), `javascript:` links, images and unknown tags are removed (unknown tags keep their text).
   Mentions are preserved.
+- **Pasted content.** Rich text pasted into the editor goes through the same allow-list: the colors and
+  fonts of the source page, scripts and images are dropped.
 - **Output.** The HTML produced by the editor is user input. Sanitize it on the server.
 
 ## Accessibility

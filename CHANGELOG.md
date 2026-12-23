@@ -11,6 +11,15 @@ Before a release, the pending entries below `[Unreleased]` are moved under a hea
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-23
+
+### Fixed
+
+- Pasted rich text no longer keeps the colors, backgrounds and fonts of the source page: white text
+  copied from a dark page was unreadable in the writing area. Pasted HTML now goes through the same
+  allow-list as the initial content; bold, italics, lists, headings, links and line breaks are kept,
+  images are not.
+
 ## [0.2.0] - 2026-11-20
 
 ### Added

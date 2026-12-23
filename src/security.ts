@@ -136,3 +136,19 @@ export function sanitizeHtml (html: string): string {
 
   return document.body.innerHTML;
 }
+
+/**
+ * Sanitizes the HTML of a paste: same allow-list as `sanitizeHtml`, limited to the copied
+ * fragment (browsers and office suites wrap it in a full page delimited by comments).
+ */
+export function sanitizePastedHtml (html: string): string {
+  const fragment = /<!--\s*StartFragment\s*-->([\s\S]*)<!--\s*EndFragment\s*-->/i.exec(html)?.[1];
+  const document = new DOMParser().parseFromString(fragment ?? html, 'text/html');
+
+  // Google Docs wraps every copy in a `<b>` whose style cancels the bold: without it, all would be bold.
+  document.body.querySelectorAll<HTMLElement>('b, strong').forEach((element) => {
+    if (/^(normal|400)$/.test(element.style.fontWeight)) element.replaceWith(...Array.from(element.childNodes));
+  });
+
+  return sanitizeHtml(document.body.innerHTML).trim();
+}
